@@ -1,0 +1,39 @@
+# =========================
+# PlatformIO (OBLIGATORIO)
+# =========================
+.pio/
+.pioenvs/
+.piolibdeps/
+.piodeps/
+
+# =========================
+# VS Code (entorno local)
+# =========================
+.vscode/
+
+# =========================
+# Logs y temporales
+# =========================
+*.log
+*.tmp
+
+# =========================
+# Sistema operativo
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Archivos de compilación C/C++
+# =========================
+*.o
+*.a
+*.elf
+*.bin
+*.map
+
+# =========================
+# Backups accidentales
+# =========================
+*~
+*.bak
