@@ -1,0 +1,172 @@
+## 🧱 1. Creación del entorno de desarrollo
+
+* Se utiliza **VS Code** como editor principal
+* Se instala y utiliza **PlatformIO** como entorno de desarrollo embebido
+* Se crea un proyecto nuevo con:
+
+  * Board: ESP32 DevKit
+  * Framework: Arduino
+
+Resultado:
+
+Estructura base generada automáticamente:
+
+```
+src/
+include/
+lib/
+platformio.ini
+```
+
+---
+
+## 🧩 2. Definición de arquitectura del firmware
+
+Se decide una estructura modular desde el inicio, separando responsabilidades.
+
+### Módulos definidos:
+
+* gestor_tiempo → manejo de tiempo y ciclos
+* maquina_estados → lógica día/noche
+* gestor_sensor → lectura del DHT22
+* control_reles → control de actuadores
+* reporte_serial → salida de datos
+* watchdog → control de fallos
+
+---
+
+## 📁 3. Creación de archivos base
+
+Se crean archivos `.cpp` y `.h` en castellano:
+
+```
+src/
+  principal.cpp
+  gestor_tiempo.cpp
+  maquina_estados.cpp
+  gestor_sensor.cpp
+  control_reles.cpp
+  reporte_serial.cpp
+  watchdog.cpp
+
+include/
+  configuracion.h
+  gestor_tiempo.h
+  maquina_estados.h
+  gestor_sensor.h
+  control_reles.h
+  reporte_serial.h
+  watchdog.h
+```
+
+---
+
+## ⚙️ 4. Configuración inicial del sistema
+
+Se crea `configuracion.h` como punto central del sistema.
+
+Contiene:
+
+* Definición de pines
+* Duraciones del ciclo (día/noche)
+* Intervalo de lectura del sensor
+* Intervalo de reporte serial
+* Configuración del watchdog
+
+Se utilizan constantes (`const`) y valores en milisegundos.
+
+---
+
+## 🧠 5. Decisiones de diseño
+
+* Uso de `millis()` en lugar de `delay()`
+* Código modular desde el inicio
+* Nombres en castellano para facilitar aprendizaje
+* Comentarios explicativos en cada módulo
+* Separación clara entre lógica y configuración
+
+---
+
+## 🔧 6. Configuración de Git
+
+* Inicialización del repositorio local (`git init`)
+* Configuración de usuario (`user.name` y `user.email`)
+* Creación de `.gitignore` adecuado para PlatformIO
+
+Contenido clave ignorado:
+
+* `.pio/`
+* `.vscode/`
+* archivos temporales
+
+---
+
+## ☁️ 7. Integración con GitHub
+
+* Creación del repositorio remoto
+* Vinculación con `origin`
+* Primer push exitoso
+
+Resultado:
+
+* Rama `main` activa
+* Proyecto sincronizado local ↔ remoto
+
+---
+
+## 🧾 8. Convención de commits
+
+Se adopta un formato educativo:
+
+Ejemplo:
+
+```
+estructura: define configuración central del sistema (pines, tiempos, watchdog) [educativo]
+```
+
+Objetivo:
+
+* Cada commit representa un paso claro
+* El historial funciona como guía de aprendizaje
+
+---
+
+## 📦 Estado actual del proyecto
+
+* Entorno de desarrollo funcionando
+* Proyecto estructurado
+* Configuración central definida
+* Control de versiones activo
+
+---
+
+## 🚀 Próximo paso
+
+Implementación del módulo:
+
+**gestor_tiempo**
+
+Responsable de:
+
+* gestión del tiempo con `millis()`
+* cálculo del ciclo día/noche
+* conteo de ciclos completos
+
+---
+
+## 🧭 Filosofía del proyecto
+
+Este proyecto se construye con dos objetivos:
+
+1. Funcionalidad práctica real
+2. Valor educativo y comprensible
+
+Cada avance debe:
+
+* compilar correctamente
+* ser entendible por un principiante
+* poder revisarse de forma independiente
+
+---
+
+Fin de la versión v0 de la guía.
