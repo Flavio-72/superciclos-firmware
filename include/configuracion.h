@@ -11,8 +11,9 @@
 // ======================================================
 
 // Pines de relés
-const int PIN_RELE_LUZ = 25;
-const int PIN_RELE_VENTILADOR = 26;
+// Pines de relés
+const int PIN_LUZ = 25;
+const int PIN_VENTILADOR = 26;
 
 // Pin del sensor DHT22
 const int PIN_SENSOR_DHT = 4;
