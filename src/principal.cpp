@@ -4,6 +4,7 @@
 #include "gestor_tiempo.h"
 #include "maquina_estados.h"
 #include "control_reles.h"
+#include "reporte_serial.h"
 
 
 // ======================================================
@@ -40,5 +41,6 @@ void loop() {
     // 4. Actuar en base al estado
     actualizarReles(estado);
 
-    // ⚠️ Sin delay → sistema no bloqueante
+    // Llamar a la función de reporte serial
+       actualizarReporteSerial(estado);
 }

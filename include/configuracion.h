@@ -24,10 +24,12 @@ const int PIN_SENSOR_DHT = 4;
 // ======================================================
 
 // Duración del día: 14 horas
-const unsigned long DURACION_DIA = 14UL * 60 * 60 * 1000;
+const unsigned long DURACION_DIA = 30 * 1000 ;
+//14UL * 60 * 60 * 1000;
 
 // Duración de la noche: 13 horas
-const unsigned long DURACION_NOCHE = 13UL * 60 * 60 * 1000;
+const unsigned long DURACION_NOCHE = 30 * 1000 ;
+//13UL * 60 * 60 * 1000;
 
 // Duración total del ciclo
 const unsigned long DURACION_TOTAL_CICLO = DURACION_DIA + DURACION_NOCHE;
@@ -38,7 +40,8 @@ const unsigned long DURACION_TOTAL_CICLO = DURACION_DIA + DURACION_NOCHE;
 // ======================================================
 
 // Intervalo de lectura del DHT22: 5 minutos
-const unsigned long INTERVALO_LECTURA_SENSOR = 5UL * 60 * 1000;
+const unsigned long INTERVALO_LECTURA_SENSOR = 1000;
+//5UL * 60 * 1000;
 
 
 // ======================================================
@@ -46,7 +49,7 @@ const unsigned long INTERVALO_LECTURA_SENSOR = 5UL * 60 * 1000;
 // ======================================================
 
 // Intervalo de reporte por Serial: 15 segundos
-const unsigned long INTERVALO_REPORTE_SERIAL = 15UL * 1000;
+const unsigned long INTERVALO_REPORTE_SERIAL = 1000;
 
 
 // ======================================================

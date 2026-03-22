@@ -21,8 +21,15 @@ void actualizarReporteSerial(EstadoSistema estado) {
         // Texto de estado
         const char* textoEstado = (estado == ESTADO_DIA) ? "DIA" : "NOCHE";
 
+        // Estado del ventilador
+        const char* estadoVentilador = (digitalRead(PIN_VENTILADOR) == HIGH) ? "ENCENDIDO" : "APAGADO";
+
         Serial.print("[ESTADO: ");
         Serial.print(textoEstado);
+        Serial.print("] ");
+
+        Serial.print("[VENTILADOR: ");
+        Serial.print(estadoVentilador);
         Serial.print("] ");
 
         Serial.print("[CICLOS: ");
