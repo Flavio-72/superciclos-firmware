@@ -1,6 +1,7 @@
 #include "reporte_serial.h"
 #include "gestor_tiempo.h"
 #include "configuracion.h"
+#include "gestor_sensor_dht.h"
 #include <Arduino.h>
 
 // Control de tiempo de reporte
@@ -34,6 +35,24 @@ void actualizarReporteSerial(EstadoSistema estado) {
 
         Serial.print("[CICLOS: ");
         Serial.print(obtenerCantidadCiclos());
-        Serial.println("]");
+        Serial.print("] ");
+        
+        Serial.print("[TEMP: ");
+        float temp = obtenerUltimaTemperaturaDHT();
+        if (isnan(temp)) {
+            Serial.print("Err");
+        } else {
+            Serial.print(temp);
+        }
+        Serial.print(" C] ");
+
+        Serial.print("[HUM: ");
+        float hum = obtenerUltimaHumedadDHT();
+        if (isnan(hum)) {
+            Serial.print("Err");
+        } else {
+            Serial.print(hum);
+        }
+        Serial.println(" %]");
     }
 }

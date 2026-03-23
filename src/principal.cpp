@@ -5,6 +5,7 @@
 #include "maquina_estados.h"
 #include "control_reles.h"
 #include "reporte_serial.h"
+  #include "gestor_sensor_dht.h"
 
 
 // ======================================================
@@ -20,6 +21,7 @@ void setup() {
     inicializarTiempo();
     inicializarEstados();
     inicializarReles();
+      inicializarSensorDHT();
 }
 
 
@@ -43,4 +45,7 @@ void loop() {
 
     // Llamar a la función de reporte serial
        actualizarReporteSerial(estado);
+
+    // 5. Actualizar lecturas del sensor
+    actualizarSensorDHT();
 }
