@@ -3,12 +3,23 @@
 #include "configuracion.h"
 #include "gestor_sensor_dht.h"
 #include <Arduino.h>
+#include <BluetoothSerial.h> // Librería oficial de ESP32 para Bluetooth Clásico
 
 // Control de tiempo de reporte
 static unsigned long ultimoReporte = 0;
 
+// Objeto para manejar el Bluetooth
+BluetoothSerial SerialBT;
+
 void inicializarSerial() {
+    // Inicializar el puerto serial USB
     Serial.begin(115200);
+
+    // Inicializar el puerto Bluetooth clásico con el nombre "Superciclos_BT"
+    // (Este es el nombre visible desde el celular)
+    SerialBT.begin("Superciclos_BT"); 
+    
+    Serial.println("El dispositivo Bluetooth 'Superciclos_BT' ya está listo para emparejarse!");
 }
 
 void actualizarReporteSerial(EstadoSistema estado) {
@@ -25,34 +36,32 @@ void actualizarReporteSerial(EstadoSistema estado) {
         // Estado del ventilador
         const char* estadoVentilador = (digitalRead(PIN_VENTILADOR) == HIGH) ? "ENCENDIDO" : "APAGADO";
 
-        Serial.print("Estado: ");
-        Serial.print(textoEstado);
-        Serial.print("  |  ");
-
-        Serial.print("Ventilador: ");
-        Serial.print(estadoVentilador);
-        Serial.print("  |  ");
-
-        Serial.print("Ciclos: ");
-        Serial.print(obtenerCantidadCiclos());
-        Serial.print("  |  ");
+        // Construir el mensaje completo
+        String mensaje = "Estado: " + String(textoEstado) + "  |  " +
+                         "Ventilador: " + String(estadoVentilador) + "  |  " +
+                         "Ciclos: " + String(obtenerCantidadCiclos()) + "  |  ";
         
-        Serial.print("Temp: ");
         float temp = obtenerUltimaTemperaturaDHT();
         if (isnan(temp)) {
-            Serial.print("Err");
+            mensaje += "Temp: Err  |  ";
         } else {
-            Serial.print(temp, 1); // 1 decimal para que sea más limpio
+            mensaje += "Temp: " + String(temp, 1) + " °C  |  ";
         }
-        Serial.print(" °C  |  ");
 
-        Serial.print("Humedad: ");
         float hum = obtenerUltimaHumedadDHT();
         if (isnan(hum)) {
-            Serial.print("Err");
+            mensaje += "Humedad: Err %";
         } else {
-            Serial.print(hum, 1);
+            mensaje += "Humedad: " + String(hum, 1) + " %";
         }
-        Serial.println(" %");
+
+        // Enviar el mensaje por el cable USB (Monitor Serial de la PC)
+        Serial.println(mensaje);
+
+        // Enviar el mismo mensaje exactamente al celular conectado por Bluetooth
+        if (SerialBT.hasClient()) { 
+            // hasClient() comprueba si alguien está conectado con la app en el celular
+            SerialBT.println(mensaje);
+        }
     }
 }
