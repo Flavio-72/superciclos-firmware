@@ -25,34 +25,34 @@ void actualizarReporteSerial(EstadoSistema estado) {
         // Estado del ventilador
         const char* estadoVentilador = (digitalRead(PIN_VENTILADOR) == HIGH) ? "ENCENDIDO" : "APAGADO";
 
-        Serial.print("[ESTADO: ");
+        Serial.print("Estado: ");
         Serial.print(textoEstado);
-        Serial.print("] ");
+        Serial.print("  |  ");
 
-        Serial.print("[VENTILADOR: ");
+        Serial.print("Ventilador: ");
         Serial.print(estadoVentilador);
-        Serial.print("] ");
+        Serial.print("  |  ");
 
-        Serial.print("[CICLOS: ");
+        Serial.print("Ciclos: ");
         Serial.print(obtenerCantidadCiclos());
-        Serial.print("] ");
+        Serial.print("  |  ");
         
-        Serial.print("[TEMP: ");
+        Serial.print("Temp: ");
         float temp = obtenerUltimaTemperaturaDHT();
         if (isnan(temp)) {
             Serial.print("Err");
         } else {
-            Serial.print(temp);
+            Serial.print(temp, 1); // 1 decimal para que sea más limpio
         }
-        Serial.print(" C] ");
+        Serial.print(" °C  |  ");
 
-        Serial.print("[HUM: ");
+        Serial.print("Humedad: ");
         float hum = obtenerUltimaHumedadDHT();
         if (isnan(hum)) {
             Serial.print("Err");
         } else {
-            Serial.print(hum);
+            Serial.print(hum, 1);
         }
-        Serial.println(" %]");
+        Serial.println(" %");
     }
 }
