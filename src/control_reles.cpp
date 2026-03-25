@@ -4,68 +4,99 @@
 #include <Arduino.h>
 
 // Variables internas para el control del ventilador
+// Variables internas para el control de ciclos
 static unsigned long ultimoCambioVentilador = 0;
 static bool estadoVentilador = false;
 
-void inicializarReles() {
-    pinMode(PIN_LUZ, OUTPUT);
-    pinMode(PIN_VENTILADOR, OUTPUT);
-    digitalWrite(PIN_LUZ, LOW);
-    digitalWrite(PIN_VENTILADOR, LOW);
+static unsigned long ultimoCambioExtractor = 0;
+static bool estadoExtractor = false;
+
+static bool estadoHumidificador = false;
+
+// Variable global que contiene el estado de los 8 relés (Bits 0-7)
+static uint8_t byteEstadoSalidas = 0;
+
+void aplicarEstadoSalidas(uint8_t byteEstado) {
+    byteEstadoSalidas = byteEstado;
+    const int PINES[] = {
+        PIN_LUZ, PIN_VENTILADOR, PIN_EXTRACTOR, PIN_HUMIDIFICADOR, 
+        PIN_BOMBA_1, PIN_BOMBA_2, PIN_RESERVA_1, PIN_RESERVA_2
+    };
+    for (int i = 0; i < 8; i++) {
+        bool prendido = (byteEstado & (1 << i));
+        digitalWrite(PINES[i], prendido ? HIGH : LOW);
+    }
 }
 
+void inicializarReles() {
+    const int PINES_DE_RELE[] = {
+        PIN_LUZ, PIN_VENTILADOR, PIN_EXTRACTOR, PIN_HUMIDIFICADOR, 
+        PIN_BOMBA_1, PIN_BOMBA_2, PIN_RESERVA_1, PIN_RESERVA_2
+    };
+    for (int i = 0; i < 8; i++) {
+        pinMode(PINES_DE_RELE[i], OUTPUT);
+        digitalWrite(PINES_DE_RELE[i], LOW);
+    }
+}
 void actualizarReles(EstadoSistema estado) {
     unsigned long ahora = millis();
     float temp = obtenerUltimaTemperaturaDHT();
+    float hum = obtenerUltimaHumedadDHT();
 
-    // Determinar umbrales de seguridad (validando que la lectura no sea NaN)
-    bool calorExtremo = (!isnan(temp) && temp > 27.0);
-    bool frioExtremo = (!isnan(temp) && temp < 12.0);
+    // Variable local para construir el nuevo estado
+    uint8_t nuevoByteEstado = 0;
 
-    // Si hace calor extremo, el ventilador se enciende fijo (override total)
+    // 1. LÓGICA DE LA LUZ (Bit 0)
+    if (estado == ESTADO_DIA) {
+        nuevoByteEstado |= (1 << BIT_LUZ);
+    }
+
+    // 2. LÓGICA DEL VENTILADOR (Bit 1) - Ciclos cortos y Seguridad
+    unsigned long tVentOn  = (estado == ESTADO_DIA) ? VENT_ON_DIA : VENT_ON_NOCHE;
+    unsigned long tVentOff = (estado == ESTADO_DIA) ? VENT_OFF_DIA : VENT_OFF_NOCHE;
+
+    bool frioExtremo = (!isnan(temp) && temp < TEMP_LIMITE_BAJA);
+    bool calorExtremo = (!isnan(temp) && temp > TEMP_LIMITE_ALTA);
+
     if (calorExtremo) {
-        if (!estadoVentilador) {
-            estadoVentilador = true;
-            digitalWrite(PIN_VENTILADOR, HIGH);
-        }
-        ultimoCambioVentilador = ahora; // Reseteamos el reloj para cuando la temp baje
-    } 
-    // Comportamiento cíclico habitual (cuando la temp <= 27)
-    else {
-        // Tiempos por defecto (asumimos pruebas por ahora, luego los mudaremos a configuracion.h)
-        unsigned long tiempoOnDia = 5000;
-        unsigned long tiempoOffDia = 5000;
-        unsigned long tiempoOnNoche = 2000;
-        unsigned long tiempoOffNoche = 10000;
-
-        // Si la temp < 12, reducimos la duración de encendido a la mitad
-        if (frioExtremo) {
-            tiempoOnDia /= 2;
-            tiempoOnNoche /= 2;
-        }
-
-        switch (estado) {
-            case ESTADO_DIA:
-                digitalWrite(PIN_LUZ, HIGH);
-
-                // Alternancia de ventilador en el DÍA
-                if (ahora - ultimoCambioVentilador >= (estadoVentilador ? tiempoOnDia : tiempoOffDia)) {
-                    estadoVentilador = !estadoVentilador;
-                    digitalWrite(PIN_VENTILADOR, estadoVentilador ? HIGH : LOW);
-                    ultimoCambioVentilador = ahora;
-                }
-                break;
-
-            case ESTADO_NOCHE:
-                digitalWrite(PIN_LUZ, LOW);
-
-                // Alternancia de ventilador en la NOCHE
-                if (ahora - ultimoCambioVentilador >= (estadoVentilador ? tiempoOnNoche : tiempoOffNoche)) {
-                    estadoVentilador = !estadoVentilador;
-                    digitalWrite(PIN_VENTILADOR, estadoVentilador ? HIGH : LOW);
-                    ultimoCambioVentilador = ahora;
-                }
-                break;
+        estadoVentilador = true; // Máximo movimiento
+    } else if (frioExtremo && estado == ESTADO_NOCHE) {
+        estadoVentilador = false; // Suspensión total en frío por la noche
+    } else {
+        // En frío de día, reducimos frecuencia a la mitad (ON/2)
+        unsigned long duracionOnReal = (frioExtremo && estado == ESTADO_DIA) ? (tVentOn / 2) : tVentOn;
+        unsigned long intVent = estadoVentilador ? duracionOnReal : tVentOff;
+        
+        if (ahora - ultimoCambioVentilador >= intVent) {
+            estadoVentilador = !estadoVentilador;
+            ultimoCambioVentilador = ahora;
         }
     }
+    if (estadoVentilador) nuevoByteEstado |= (1 << BIT_VENTILADOR);
+
+    // 3. LÓGICA DEL EXTRACTOR (Bit 2) - Ciclos largos y Seguridad
+    bool condicionCritica = calorExtremo || (!isnan(hum) && hum > HUM_CRITICA_ALTA);
+
+    if (condicionCritica) {
+        estadoExtractor = true;
+    } else if (frioExtremo) {
+        estadoExtractor = false; // Suspensión total por frío (protección térmica)
+    } else if (!isnan(temp) && temp < (TEMP_LIMITE_ALTA - TEMP_HISTERESIS)) {
+        unsigned long intExt = estadoExtractor ? DURACION_ON_EXTRACTOR : DURACION_OFF_EXTRACTOR;
+        if (ahora - ultimoCambioExtractor >= intExt) {
+            estadoExtractor = !estadoExtractor;
+            ultimoCambioExtractor = ahora;
+        }
+    }
+    if (estadoExtractor) nuevoByteEstado |= (1 << BIT_EXTRACTOR);
+
+    // 4. LÓGICA DEL HUMIDIFICADOR (Bit 3) - Umbrales CBD
+    if (!isnan(hum)) {
+        if (hum < HUM_MINIMA_VEGE) estadoHumidificador = true;
+        if (hum > HUM_MAXIMA_VEGE) estadoHumidificador = false;
+    }
+    if (estadoHumidificador) nuevoByteEstado |= (1 << BIT_HUMIDIFICADOR);
+
+    // 5. APLICAR TODO
+    aplicarEstadoSalidas(nuevoByteEstado);
 }

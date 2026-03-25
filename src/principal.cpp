@@ -12,9 +12,13 @@
 // ======================================================
 
 void setup() {
+  
+  // Pequeña pausa de 2 segundos para estabilizar la energía y la conexión USB
+  // antes de prender la antena de Bluetooth que consume mucha corriente.
+  delay(2000);
 
-  // Inicializamos comunicación serial (opcional por ahora)
-  Serial.begin(115200);
+  // Inicializamos comunicación serial (USB y Bluetooth)
+  inicializarSerial();
 
   // Inicialización de módulos
   inicializarTiempo();
